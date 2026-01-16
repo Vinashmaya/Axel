@@ -1,0 +1,34 @@
+# WeAuto HMLR Firebase Gitignore
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Service account keys (NEVER commit these!)
+service-account-key.json
+*-service-account*.json
+*.pem
+
+# Dependencies
+node_modules/
+
+# Build outputs
+lib/
+dist/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

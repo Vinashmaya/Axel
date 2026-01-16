@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeAuto HMLR Playground | AI Memory System</title>
+    <meta name="description" content="WeAuto HMLR - Hierarchical Memory with Long-term Retention for Automotive AI">
+
+    <!-- Firebase Modular SDK (supports named databases) -->
+    <script type="module" src="app.js"></script>
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Initializing HMLR System...</p>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen hidden">
+        <div class="login-container">
+            <div class="login-brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="24" r="22" stroke="url(#gradient)" stroke-width="4" />
+                        <path d="M16 24L22 30L32 18" stroke="url(#gradient)" stroke-width="3" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="48" y2="48">
+                                <stop offset="0%" stop-color="#6366f1" />
+                                <stop offset="100%" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1>WeAuto HMLR</h1>
+                <p class="subtitle">Hierarchical Memory with Long-term Retention</p>
+            </div>
+
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="admin@weauto.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <span>Sign In</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </button>
+                <p id="login-error" class="error-message hidden"></p>
+            </form>
+
+            <div class="login-footer">
+                <p>5-Level RBAC Security • Multi-Tenant Architecture</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="screen hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon small">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="24" r="22" stroke="url(#gradient2)" stroke-width="4" />
+                        <path d="M16 24L22 30L32 18" stroke="url(#gradient2)" stroke-width="3" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="gradient2" x1="0" y1="0" x2="48" y2="48">
+                                <stop offset="0%" stop-color="#6366f1" />
+                                <stop offset="100%" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span>HMLR</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="overview">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                        <rect x="14" y="14" width="7" height="7" rx="1" />
+                    </svg>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="nav-item" data-section="catalogue">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        <line x1="12" y1="6" x2="16" y2="6" />
+                        <line x1="12" y1="10" x2="16" y2="10" />
+                    </svg>
+                    <span>Model Catalogue</span>
+                </a>
+                <a href="#" class="nav-item" data-section="playground">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>AI Playground</span>
+                </a>
+                <a href="#" class="nav-item" data-section="gallery">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    <span>Media Gallery</span>
+                </a>
+                <a href="#" class="nav-item" data-section="users" id="nav-users">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span>Users</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info" id="user-info">
+                    <div class="user-avatar">
+                        <span id="user-initial">A</span>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-email" id="user-email">admin@weauto.com</span>
+                        <span class="user-role" id="user-role">Platform Admin</span>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn-logout">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1 id="section-title">Overview</h1>
+                    <p id="section-subtitle">Welcome to the WeAuto HMLR Playground</p>
+                </div>
+                <div class="header-actions">
+                    <div class="role-badge" id="role-badge">
+                        <span class="role-level">L1</span>
+                        <span class="role-name">Platform Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Sections -->
+            <div class="content-body">
+                <!-- Overview Section -->
+                <section id="section-overview" class="content-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card gradient-purple">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path
+                                        d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C1.7 11.3 1 12 1 12.8V16c0 .6.4 1 1 1h2" />
+                                    <circle cx="7" cy="17" r="2" />
+                                    <circle cx="17" cy="17" r="2" />
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="stat-vehicles">--</span>
+                                <span class="stat-label">Vehicles</span>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-blue">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="stat-users">--</span>
+                                <span class="stat-label">Users</span>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-green">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="stat-chats">--</span>
+                                <span class="stat-label">Chat Sessions</span>
+                            </div>
+                        </div>
+                        <div class="stat-card gradient-orange">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 6v6l4 2" />
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="stat-memories">--</span>
+                                <span class="stat-label">Memories</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <h3>🔐 5-Level RBAC Hierarchy</h3>
+                            <div class="rbac-levels">
+                                <div class="rbac-level">
+                                    <span class="level-badge l1">L1</span>
+                                    <span class="level-name">Platform Admin</span>
+                                    <span class="level-scope">Global</span>
+                                </div>
+                                <div class="rbac-level">
+                                    <span class="level-badge l2">L2</span>
+                                    <span class="level-name">Group Admin</span>
+                                    <span class="level-scope">Dealer Group</span>
+                                </div>
+                                <div class="rbac-level">
+                                    <span class="level-badge l3">L3</span>
+                                    <span class="level-name">Dealer Admin</span>
+                                    <span class="level-scope">Single Store</span>
+                                </div>
+                                <div class="rbac-level">
+                                    <span class="level-badge l4">L4</span>
+                                    <span class="level-name">AI Specialist</span>
+                                    <span class="level-scope">AI Config</span>
+                                </div>
+                                <div class="rbac-level">
+                                    <span class="level-badge l5">L5</span>
+                                    <span class="level-name">Sales Agent</span>
+                                    <span class="level-scope">Read Only</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h3>🧠 HMLR Memory Tiers</h3>
+                            <div class="memory-tiers">
+                                <div class="memory-tier">
+                                    <div class="tier-icon short">ST</div>
+                                    <div class="tier-info">
+                                        <span class="tier-name">Short-Term</span>
+                                        <span class="tier-desc">Current session context</span>
+                                    </div>
+                                </div>
+                                <div class="memory-tier">
+                                    <div class="tier-icon long">LT</div>
+                                    <div class="tier-info">
+                                        <span class="tier-name">Long-Term</span>
+                                        <span class="tier-desc">Summarized preferences</span>
+                                    </div>
+                                </div>
+                                <div class="memory-tier">
+                                    <div class="tier-icon reflective">RF</div>
+                                    <div class="tier-info">
+                                        <span class="tier-name">Reflective</span>
+                                        <span class="tier-desc">RAG-indexed insights</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="system-status">
+                        <h3>System Status</h3>
+                        <div class="status-items">
+                            <div class="status-item online">
+                                <span class="status-indicator"></span>
+                                <span>Database: bronze-heron</span>
+                            </div>
+                            <div class="status-item online">
+                                <span class="status-indicator"></span>
+                                <span>Security Rules: Active</span>
+                            </div>
+                            <div class="status-item online">
+                                <span class="status-indicator"></span>
+                                <span>Auth: Firebase</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Model Catalogue Section -->
+                <section id="section-catalogue" class="content-section">
+                    <div class="section-toolbar">
+                        <div class="search-container">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="m21 21-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="catalogue-search" placeholder="Search year, make, model, or trim..."
+                                class="search-input">
+                        </div>
+                        <div class="toolbar-actions">
+                            <button id="expand-all-btn" class="btn-secondary">Expand All</button>
+                            <button id="collapse-all-btn" class="btn-secondary">Collapse All</button>
+                        </div>
+                    </div>
+                    <div class="catalogue-stats">
+                        <span id="catalogue-count">1,744 vehicle models</span>
+                        <span class="catalogue-info">CDJR vehicles from 2000-2026 • RAG-indexed for AI insights</span>
+                    </div>
+                    <div id="catalogue-tree" class="catalogue-tree">
+                        <div class="loading-cell">Loading vehicle catalogue...</div>
+                    </div>
+                </section>
+
+                <!-- Playground Section -->
+                <section id="section-playground" class="content-section">
+                    <div class="playground-container">
+                        <!-- Chat History Sidebar -->
+                        <aside class="chat-history-sidebar">
+                            <div class="history-header">
+                                <h3>History</h3>
+                                <button id="new-chat-btn" class="btn-icon" title="New Chat"
+                                    onclick="createNewSession()">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div id="chat-history-list" class="history-list">
+                                <!-- Dynamic history items -->
+                                <div class="loading-cell">Loading history...</div>
+                            </div>
+                        </aside>
+                        <div class="chat-window">
+                            <div class="chat-header">
+                                <h3>🤖 AI Chat Playground</h3>
+                                <span class="chat-status">Ready</span>
+                            </div>
+                            <div class="chat-messages" id="chat-messages">
+                                <div class="chat-message system">
+                                    <p>Welcome to the WeAuto HMLR Playground! This is where you can test AI personas and
+                                        configurations.</p>
+                                    <p>The HMLR system enables persistent memory across sessions, maintaining context
+                                        about customer preferences and past interactions.</p>
+                                </div>
+                            </div>
+                            <div class="chat-input-area">
+                                <input type="text" id="chat-input" placeholder="Type a message..." class="chat-input">
+                                <button id="send-btn" class="btn-send">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <line x1="22" y1="2" x2="11" y2="13" />
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="playground-sidebar">
+                            <h3>AI Configuration</h3>
+                            <div class="config-section">
+                                <label>Persona</label>
+                                <select id="ai-persona" class="config-select">
+                                    <option value="sales">Sales Assistant</option>
+                                    <option value="service">Service Advisor</option>
+                                    <option value="finance">Finance Manager</option>
+                                </select>
+                            </div>
+                            <div class="config-section">
+                                <label>
+                                    Model
+                                    <span class="tooltip-trigger"
+                                        data-tooltip="Select the AI model to use. Text models generate responses, Imagen creates images, Veo creates videos.">?</span>
+                                </label>
+                                <select id="ai-model" class="config-select">
+                                    <optgroup label="Text Models">
+                                        <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash (Fast)</option>
+                                        <option value="gemini-2.5-pro">🧠 Gemini 2.5 Pro (Powerful)</option>
+                                        <option value="gemini-2.0-flash">🚀 Gemini 2.0 Flash</option>
+                                    </optgroup>
+                                    <optgroup label="Image Generation">
+                                        <option value="imagen-4.0-ultra-generate-001">🎨 Imagen 4 Ultra</option>
+                                    </optgroup>
+                                    <optgroup label="Video Generation">
+                                        <option value="veo-3.1-fast-generate-preview">🎬 Veo 3.1 Fast</option>
+                                        <option value="veo-3.1-generate-preview">🎬 Veo 3.1 High Quality</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <!-- Text Model Options -->
+                            <div id="text-options" class="model-options">
+                                <div class="config-section">
+                                    <label>
+                                        Temperature
+                                        <span class="tooltip-trigger"
+                                            data-tooltip="Controls randomness. Lower values (0.1-0.3) = focused, deterministic. Higher values (0.7-1.0) = creative, varied. Default: 0.7">?</span>
+                                    </label>
+                                    <input type="range" id="ai-temp" min="0" max="200" value="70" class="config-slider">
+                                    <span id="temp-value">0.7</span>
+                                </div>
+                                <div class="config-section">
+                                    <label>
+                                        Max Tokens
+                                        <span class="tooltip-trigger"
+                                            data-tooltip="Maximum length of the response in tokens (~4 characters per token). Higher values allow longer responses but cost more.">?</span>
+                                    </label>
+                                    <input type="range" id="ai-tokens" min="256" max="8192" value="2048" step="256"
+                                        class="config-slider">
+                                    <span id="tokens-value">2048</span>
+                                </div>
+                                <div class="config-section">
+                                    <label>
+                                        System Instruction
+                                        <span class="tooltip-trigger"
+                                            data-tooltip="Custom instructions that define the AI's persona, expertise, and behavior. Leave blank to use the default automotive sales consultant persona.">?</span>
+                                    </label>
+                                    <textarea id="ai-system" class="config-textarea" rows="3"
+                                        placeholder="You are an expert automotive sales consultant..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Image Model Options (Imagen) -->
+                            <div id="image-options" class="model-options" style="display: none;">
+                                <div class="config-section">
+                                    <label>
+                                        Aspect Ratio
+                                        <span class="tooltip-trigger"
+                                            data-tooltip="The width-to-height ratio of generated images. 1:1 = square, 16:9 = widescreen, 9:16 = portrait/mobile.">?</span>
+                                    </label>
+                                    <select id="image-aspect" class="config-select">
+                                        <option value="1:1">1:1 (Square)</option>
+                                        <option value="16:9" selected>16:9 (Widescreen)</option>
+                                        <option value="9:16">9:16 (Portrait)</option>
+                                    </select>
+                                </div>
+                                <div class="config-section">
+                                    <label>
+                                        Number of Images
+                                        <span class="tooltip-trigger"
+                                            data-tooltip="How many image variations to generate from your prompt. More images = longer generation time.">?</span>
+                                    </label>
+                                    <select id="image-count" class="config-select">
+                                        <option value="1" selected>1 Image</option>
+                                        <option value="2">2 Images</option>
+                                        <option value="4">4 Images</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Video Model Options (Veo) -->
+                            <div id="video-options" class="model-options" style="display: none;">
+                                <div class="config-section">
+                                    <label>
+                                        Aspect Ratio
+                                        <span class="tooltip-trigger"
+                                            data-tooltip="The width-to-height ratio of generated videos. 16:9 = widescreen/YouTube, 9:16 = vertical/TikTok/Reels.">?</span>
+                                    </label>
+                                    <select id="video-aspect" class="config-select">
+                                        <option value="16:9" selected>16:9 (Widescreen)</option>
+                                        <option value="9:16">9:16 (Vertical)</option>
+                                        <option value="1:1">1:1 (Square)</option>
+                                    </select>
+                                </div>
+                                <div class="config-section">
+                                    <label>
+                                        Resolution
+                                        <span class="tooltip-trigger"
+                                            data-tooltip="Video quality. 720p = fast generation, good for previews. 1080p = HD quality for final content.">?</span>
+                                    </label>
+                                    <select id="video-resolution" class="config-select">
+                                        <option value="720p" selected>720p (Fast)</option>
+                                        <option value="1080p">1080p (HD)</option>
+                                    </select>
+                                </div>
+                                <div class="config-section">
+                                    <label>
+                                        Negative Prompt
+                                        <span class="tooltip-trigger"
+                                            data-tooltip="Describe what you DON'T want in the video. E.g., 'blurry, low quality, watermark, text overlays'">?</span>
+                                    </label>
+                                    <input type="text" id="video-negative" class="config-input"
+                                        placeholder="blurry, low quality, watermark...">
+                                </div>
+                            </div>
+
+
+                            <div class="config-section">
+                                <label>
+                                    Memory Mode
+                                    <span class="tooltip-trigger"
+                                        data-tooltip="Full HMLR = persistent memory across sessions. Session Only = memory cleared when you leave.">?</span>
+                                </label>
+                                <div class="toggle-group">
+                                    <button class="toggle-btn active" data-mode="full">Full HMLR</button>
+                                    <button class="toggle-btn" data-mode="session">Session Only</button>
+                                </div>
+                            </div>
+                            <button id="clear-chat-btn" class="btn-secondary" style="width: 100%; margin-top: 1rem;">
+                                🗑️ Clear Chat
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Media Gallery Section -->
+                <section id="section-gallery" class="content-section">
+                    <div class="gallery-layout">
+                        <!-- Collections Sidebar -->
+                        <aside class="collections-sidebar">
+                            <div class="collections-header">
+                                <h4>Collections</h4>
+                                <button id="create-collection-btn" class="btn-icon" title="Create Collection">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="collections-list" id="collections-list">
+                                <a href="#" class="collection-item active" data-collection="all">
+                                    <span class="collection-color"
+                                        style="background: linear-gradient(135deg, #6366f1, #8b5cf6);"></span>
+                                    <span class="collection-name">All Assets</span>
+                                    <span class="collection-count" id="collection-all-count">0</span>
+                                </a>
+                                <!-- Dynamic collections will be added here -->
+                            </div>
+                        </aside>
+
+                        <!-- Gallery Main Content -->
+                        <div class="gallery-main">
+                            <!-- Gallery Toolbar -->
+                            <div class="gallery-toolbar">
+                                <div class="gallery-search">
+                                    <input type="text" id="gallery-search"
+                                        placeholder="Search by name, prompt, or tags..." class="gallery-search-input">
+                                </div>
+                                <div class="gallery-filters">
+                                    <select id="gallery-type-filter" class="gallery-filter-select">
+                                        <option value="all">All Types</option>
+                                        <option value="image">🎨 Images</option>
+                                        <option value="video">🎬 Videos</option>
+                                        <option value="audio">🎵 Audio</option>
+                                        <option value="document">📄 Documents</option>
+                                    </select>
+                                    <select id="gallery-source-filter" class="gallery-filter-select">
+                                        <option value="all">All Sources</option>
+                                        <option value="generated">✨ Generated</option>
+                                        <option value="uploaded">📤 Uploaded</option>
+                                    </select>
+                                    <select id="gallery-sort" class="gallery-filter-select">
+                                        <option value="newest">Newest First</option>
+                                        <option value="oldest">Oldest First</option>
+                                        <option value="name">Name A-Z</option>
+                                    </select>
+                                </div>
+                                <div class="gallery-actions">
+                                    <button id="upload-media-btn" class="btn-primary">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                            <polyline points="17 8 12 3 7 8" />
+                                            <line x1="12" y1="3" x2="12" y2="15" />
+                                        </svg>
+                                        Upload
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Gallery Stats -->
+                            <div class="gallery-stats">
+                                <span class="stat-item">Total: <strong id="gallery-total">0</strong></span>
+                                <span class="stat-item">Images: <strong id="gallery-images">0</strong></span>
+                                <span class="stat-item">Videos: <strong id="gallery-videos">0</strong></span>
+                                <span class="stat-item">Audio: <strong id="gallery-audio">0</strong></span>
+                                <span class="stat-item">Docs: <strong id="gallery-documents">0</strong></span>
+                            </div>
+
+                            <!-- Gallery Grid -->
+                            <div id="gallery-grid" class="gallery-grid">
+                                <!-- Assets will be dynamically inserted here -->
+                                <div class="gallery-empty">
+                                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                        <circle cx="8.5" cy="8.5" r="1.5" />
+                                        <polyline points="21 15 16 10 5 21" />
+                                    </svg>
+                                    <p>No media yet</p>
+                                    <span>Generate images, videos, or audio in the AI Playground to build your
+                                        library</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden file input for uploads -->
+                    <input type="file" id="gallery-file-input"
+                        accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,.csv"
+                        multiple style="display: none;">
+                </section>
+
+                <!-- Create Collection Modal -->
+                <div id="create-collection-modal" class="modal" style="display: none;">
+                    <div class="modal-overlay"></div>
+                    <div class="modal-content collection-modal">
+                        <button class="modal-close" id="close-collection-modal">&times;</button>
+                        <h3 id="collection-modal-title">Create Collection</h3>
+                        <form id="collection-form">
+                            <div class="form-group">
+                                <label for="collection-name">Name</label>
+                                <input type="text" id="collection-name"
+                                    placeholder="e.g., Favorites, Marketing Assets..." required>
+                            </div>
+                            <div class="form-group">
+                                <label>Color</label>
+                                <div class="color-picker" id="collection-color-picker">
+                                    <button type="button" class="color-option active" data-color="#6366f1"
+                                        style="background: #6366f1;"></button>
+                                    <button type="button" class="color-option" data-color="#8b5cf6"
+                                        style="background: #8b5cf6;"></button>
+                                    <button type="button" class="color-option" data-color="#ec4899"
+                                        style="background: #ec4899;"></button>
+                                    <button type="button" class="color-option" data-color="#ef4444"
+                                        style="background: #ef4444;"></button>
+                                    <button type="button" class="color-option" data-color="#f97316"
+                                        style="background: #f97316;"></button>
+                                    <button type="button" class="color-option" data-color="#eab308"
+                                        style="background: #eab308;"></button>
+                                    <button type="button" class="color-option" data-color="#22c55e"
+                                        style="background: #22c55e;"></button>
+                                    <button type="button" class="color-option" data-color="#14b8a6"
+                                        style="background: #14b8a6;"></button>
+                                    <button type="button" class="color-option" data-color="#3b82f6"
+                                        style="background: #3b82f6;"></button>
+                                    <button type="button" class="color-option" data-color="#64748b"
+                                        style="background: #64748b;"></button>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn-secondary" id="cancel-collection-btn">Cancel</button>
+                                <button type="submit" class="btn-primary" id="save-collection-btn">Create</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Asset Preview Modal -->
+                <div id="asset-preview-modal" class="modal" style="display: none;">
+                    <div class="modal-overlay"></div>
+                    <div class="modal-content asset-modal">
+                        <button class="modal-close" id="close-asset-modal">&times;</button>
+                        <div class="asset-preview-container">
+                            <div id="asset-preview-media"></div>
+                        </div>
+                        <div class="asset-details">
+                            <input type="text" id="asset-name" class="asset-name-input" placeholder="Asset name">
+                            <div class="asset-meta">
+                                <span id="asset-type-badge" class="type-badge"></span>
+                                <span id="asset-source-badge" class="source-badge"></span>
+                                <span id="asset-date"></span>
+                            </div>
+                            <div class="asset-prompt" id="asset-prompt-section">
+                                <label>Prompt:</label>
+                                <p id="asset-prompt"></p>
+                            </div>
+                            <div class="asset-collections">
+                                <label>Collections:</label>
+                                <div class="asset-collection-tags" id="asset-collection-tags">
+                                    <!-- Collection badges shown here -->
+                                </div>
+                                <div class="add-to-collection">
+                                    <select id="add-to-collection-select" class="config-select">
+                                        <option value="">+ Add to collection...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="asset-tags">
+                                <label>Tags:</label>
+                                <input type="text" id="asset-tags" placeholder="Add tags (comma separated)">
+                            </div>
+                            <div class="asset-actions">
+                                <button id="save-asset-btn" class="btn-secondary">💾 Save</button>
+                                <button id="download-asset" class="btn-primary">📥 Download</button>
+                                <button id="delete-asset" class="btn-danger">🗑️ Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Section -->
+                <section id="section-users" class="content-section">
+                    <div class="section-toolbar">
+                        <button id="add-user-btn" class="btn-primary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            Add User
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Level</th>
+                                    <th>Group</th>
+                                    <th>Store</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table">
+                                <tr>
+                                    <td colspan="6" class="loading-cell">Loading users...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>

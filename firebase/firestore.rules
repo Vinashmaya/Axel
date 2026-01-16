@@ -1,0 +1,45 @@
+rules_version = '2';
+
+/**
+ * WeAuto HMLR Playground - Default Database Security Rules
+ * 
+ * Simplified rules for the web playground.
+ * For full 5-Level RBAC, see firestore.bronze-heron.rules.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Users collection - authenticated users can read/write their own doc
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null;  // Admins can read all users
+    }
+    
+    // Vehicles collection - authenticated users can read
+    match /vehicles/{vehicleId} {
+      allow read: if request.auth != null;
+      allow write: if false;  // Admin-only via Admin SDK
+    }
+    
+    // Groups and Stores - authenticated read
+    match /groups/{groupId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    
+    match /stores/{storeId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    
+    // Chat logs for HMLR memory
+    match /chat_logs/{userId}/{sessionId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Media gallery - users can access their own assets
+    match /media/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

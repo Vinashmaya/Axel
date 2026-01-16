@@ -1,0 +1,27 @@
+{
+  "name": "weauto-hmlr-firebase",
+  "version": "1.0.0",
+  "description": "Firebase integration for WeAuto HMLR Multi-Tenant System",
+  "main": "index.js",
+  "scripts": {
+    "migrate": "node scripts/migrate_vehicles.js",
+    "migrate:dry": "node scripts/migrate_vehicles.js --dry-run",
+    "setup:admin": "node scripts/setup_initial_admin.js",
+    "deploy:rules": "npx firebase-tools deploy --only firestore:rules --project guess-63e3d"
+  },
+  "keywords": [
+    "firebase",
+    "hmlr",
+    "weauto",
+    "multi-tenant"
+  ],
+  "author": "WeAuto Operations Team",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "firebase-admin": "^12.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

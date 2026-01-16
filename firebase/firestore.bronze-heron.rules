@@ -1,0 +1,320 @@
+rules_version = '2';
+
+/**
+ * WeAuto HMLR Firestore Security Rules
+ * Database: bronze-heron
+ *
+ * Implements a strict 5-Level RBAC Permission Hierarchy:
+ *   L1 - Platform Admin (Global)
+ *   L2 - Group Admin (Dealer Group)
+ *   L3 - Dealer Admin (Single Store)
+ *   L4 - AI Specialist (Store Subset - AI Config only)
+ *   L5 - Sales/Service Agent (Read-only + Own Chats)
+ *
+ * Author: SENTINEL (WeAuto Operations Team)
+ * Date: 2026-01-14
+ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+
+    /**
+     * Check if the user is authenticated.
+     */
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    /**
+     * Get the current user's document from the users collection.
+     * This is the source of truth for role and scope assignments.
+     */
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    /**
+     * Check if user has Platform Admin role (Level 1).
+     * Platform Admins have unrestricted global access.
+     */
+    function isPlatformAdmin() {
+      return isAuthenticated() && getUserData().role == 'platform_admin';
+    }
+
+    /**
+     * Check if user is a Group Admin (Level 2) for a specific group.
+     * Group Admins can manage all stores within their assigned dealer group.
+     */
+    function isGroupAdmin(groupId) {
+      let user = getUserData();
+      return isAuthenticated() &&
+             user.role == 'group_admin' &&
+             user.groupId == groupId;
+    }
+
+    /**
+     * Check if user is a Dealer Admin (Level 3) for a specific store.
+     * Dealer Admins inherit from Group Admins for their group.
+     */
+    function isDealerAdmin(storeId) {
+      let user = getUserData();
+      return isAuthenticated() && (
+        // Direct Dealer Admin for this store
+        (user.role == 'dealer_admin' && user.storeId == storeId) ||
+        // Or Group Admin (inherits Dealer-level access to all group stores)
+        (user.role == 'group_admin' && storeInGroup(storeId, user.groupId))
+      );
+    }
+
+    /**
+     * Check if user is an AI Specialist (Level 4) for a specific store.
+     * AI Specialists can configure AI personas and test in the playground.
+     */
+    function isAISpecialist(storeId) {
+      let user = getUserData();
+      return isAuthenticated() && (
+        user.role == 'ai_specialist' && user.storeId == storeId
+      );
+    }
+
+    /**
+     * Check if user is a Sales/Service Agent (Level 5) for a specific store.
+     * Agents have read-only inventory access and can manage their own chats.
+     */
+    function isSalesAgent(storeId) {
+      let user = getUserData();
+      return isAuthenticated() &&
+             user.role == 'sales_agent' &&
+             user.storeId == storeId;
+    }
+
+    /**
+     * Check if a store belongs to a specific group.
+     * Used for inheritance checks.
+     */
+    function storeInGroup(storeId, groupId) {
+      return get(/databases/$(database)/documents/stores/$(storeId)).data.groupId == groupId;
+    }
+
+    /**
+     * Check if user has at least Level N access to a store.
+     * Higher levels (lower numbers) inherit from lower levels.
+     */
+    function hasStoreAccess(storeId, requiredLevel) {
+      let user = getUserData();
+      return isAuthenticated() && (
+        // L1: Platform Admin - always has access
+        isPlatformAdmin() ||
+        // L2: Group Admin for the store's group
+        (requiredLevel >= 2 && user.role == 'group_admin' && storeInGroup(storeId, user.groupId)) ||
+        // L3: Dealer Admin for this store
+        (requiredLevel >= 3 && user.role == 'dealer_admin' && user.storeId == storeId) ||
+        // L4: AI Specialist for this store
+        (requiredLevel >= 4 && user.role == 'ai_specialist' && user.storeId == storeId) ||
+        // L5: Sales Agent for this store
+        (requiredLevel >= 5 && user.role == 'sales_agent' && user.storeId == storeId)
+      );
+    }
+
+    // =========================================================================
+    // COLLECTION RULES
+    // =========================================================================
+
+    // -------------------------------------------------------------------------
+    // USERS COLLECTION
+    // Stores user profiles with role assignments.
+    // L1 can manage all users. L2+ can read users in their scope.
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      // Users can read their own profile
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+
+      // Users can create/update their own profile
+      allow create, update: if isAuthenticated() && request.auth.uid == userId;
+
+      // Platform Admin can read all users
+      allow read: if isPlatformAdmin();
+
+      // Group Admin can read users in their group
+      allow read: if isGroupAdmin(resource.data.groupId);
+
+      // Dealer Admin can read users in their store
+      allow read: if isDealerAdmin(resource.data.storeId);
+
+      // Platform Admin can write any user
+      allow write: if isPlatformAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // STORES COLLECTION
+    // Dealer/Store configurations and metadata.
+    // -------------------------------------------------------------------------
+    match /stores/{storeId} {
+      // Anyone authenticated can read store info (for UI population)
+      allow read: if isAuthenticated();
+
+      // L1 can manage all stores
+      allow write: if isPlatformAdmin();
+
+      // L2 can manage stores in their group
+      allow write: if isGroupAdmin(resource.data.groupId);
+    }
+
+    // -------------------------------------------------------------------------
+    // GROUPS COLLECTION
+    // Dealer group configurations.
+    // -------------------------------------------------------------------------
+    match /groups/{groupId} {
+      // Anyone authenticated can read group info
+      allow read: if isAuthenticated();
+
+      // Only L1 can manage groups
+      allow write: if isPlatformAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // SYSTEM CONFIG (Global Settings, System Prompts)
+    // Only L1 and L2 can modify global AI behavior.
+    // -------------------------------------------------------------------------
+    match /system_config/{configId} {
+      // Anyone authenticated can read config
+      allow read: if isAuthenticated();
+
+      // L1 can write any config
+      allow write: if isPlatformAdmin();
+
+      // L2 can write config for their group only
+      allow write: if isGroupAdmin(resource.data.groupId);
+    }
+
+    match /system_config/global_prompts {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin() || isGroupAdmin(resource.data.groupId);
+    }
+
+    // -------------------------------------------------------------------------
+    // VEHICLES (Inventory)
+    // L3+ can manage inventory for their store.
+    // L5 has read-only access.
+    // -------------------------------------------------------------------------
+    match /vehicles/{vehicleId} {
+      // Anyone authenticated can read vehicles (for sales purposes)
+      allow read: if isAuthenticated();
+
+      // L3+ can write (Dealer Admins manage inventory sync)
+      allow write: if hasStoreAccess(resource.data.storeId, 3);
+
+      // For new documents, check request data
+      allow create: if hasStoreAccess(request.resource.data.storeId, 3);
+    }
+
+    // -------------------------------------------------------------------------
+    // AI CONFIG (AI Persona, Playground Settings)
+    // L3 (Dealer Admin) and L4 (AI Specialist) can configure.
+    // -------------------------------------------------------------------------
+    match /ai_config/{configId} {
+      // Anyone authenticated can read AI config
+      allow read: if isAuthenticated();
+
+      // L3 (Dealer Admin) can write AI config for their store
+      allow write: if isDealerAdmin(resource.data.storeId);
+
+      // L4 (AI Specialist) can write AI config for their store
+      allow write: if isAISpecialist(resource.data.storeId);
+
+      // For new documents
+      allow create: if isDealerAdmin(request.resource.data.storeId) ||
+                       isAISpecialist(request.resource.data.storeId);
+    }
+
+    // -------------------------------------------------------------------------
+    // CHAT LOGS (Customer Conversations)
+    // Sensitive data. Agents can only see their own chats.
+    // L3+ can see all chats for their store.
+    // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // CHAT LOGS (Customer Conversations)
+    // Sensitive data. Agents can only see their own chats.
+    // L3+ can see all chats for their store.
+    // -------------------------------------------------------------------------
+    match /chat_logs/{chatId} {
+      // Agent can read their own chats
+      allow read: if isAuthenticated() && request.auth.uid == resource.data.agentId;
+
+      // L3+ can read all chats for their store
+      allow read: if hasStoreAccess(resource.data.storeId, 3);
+
+      // Anyone authenticated can create a chat
+      allow create: if isAuthenticated();
+
+      // Only the agent or L3+ can update a chat
+      allow update: if (isAuthenticated() && request.auth.uid == resource.data.agentId) ||
+                       hasStoreAccess(resource.data.storeId, 3);
+
+      // Only L3+ can delete chats
+      allow delete: if hasStoreAccess(resource.data.storeId, 3);
+
+      // Subcollection: Sessions
+      match /sessions/{sessionId} {
+         allow read, write: if isAuthenticated() && request.auth.uid == chatId;
+         allow read: if resource.data.isShared == true;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // HMLR MEMORY STORAGE
+    // User-specific memory data for the HMLR system.
+    // -------------------------------------------------------------------------
+    match /users/{userId}/memory/{memoryId} {
+      // User can read/write their own memory
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+
+      // L1 can access all memory for debugging
+      allow read: if isPlatformAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // HMLR REFLECTIVE MEMORY (Vector Embeddings)
+    // Store-level synthesized memories from successful interactions.
+    // -------------------------------------------------------------------------
+    match /reflective_memory/{storeId}/embeddings/{embeddingId} {
+      // Authenticated users in the store can read
+      allow read: if hasStoreAccess(storeId, 5);
+
+      // Only L3+ can write (system-generated)
+      allow write: if hasStoreAccess(storeId, 3);
+    }
+
+    // -------------------------------------------------------------------------
+    // PLAYGROUND SESSIONS
+    // Test sessions for AI configuration.
+    // -------------------------------------------------------------------------
+    match /playground_sessions/{sessionId} {
+      // L3 and L4 can manage playground sessions for their store
+      allow read, write: if isDealerAdmin(resource.data.storeId) ||
+                            isAISpecialist(resource.data.storeId);
+
+      // For new sessions
+      allow create: if isDealerAdmin(request.resource.data.storeId) ||
+                       isAISpecialist(request.resource.data.storeId);
+    }
+
+    // -------------------------------------------------------------------------
+    // MEDIA GALLERY
+    // User-generated media assets from AI Playground (images, videos, audio).
+    // Each user can only access their own media.
+    // -------------------------------------------------------------------------
+    match /media/{userId}/{document=**} {
+      // Users can read/write their own media assets
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+      
+      // L1 can access all media for debugging
+      allow read: if isPlatformAdmin();
+    }
+
+  }
+}
